@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import AnimatedBackground from './components/AnimatedBackground';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
@@ -10,6 +11,21 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 function Mainpage() {
+  const location = useLocation();
+
+  useEffect(() => {
+    // Handle hash navigation when coming from other pages
+    if (location.hash) {
+      const id = location.hash.substring(1); // Remove the #
+      setTimeout(() => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 100);
+    }
+  }, [location]);
+
   return (
     <div className="relative min-h-screen bg-gradient-to-b from-gray-900 via-gray-900 to-gray-800">
       <AnimatedBackground />

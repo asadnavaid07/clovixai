@@ -17,25 +17,37 @@ const Navbar = () => {
 
   const navLinks = [
     { name: 'Home', path: '/', isRoute: true },
-    { name: 'Services', path: '/#services', isRoute: false },
+    { name: 'Services', path: '/#services', isRoute: false, sectionId: 'services' },
     { name: 'Portfolio', path: '/portfolio', isRoute: true },
-    { name: 'About', path: '/#about', isRoute: false },
-    { name: 'Contact', path: '/#contact', isRoute: false },
+    { name: 'About', path: '/#about', isRoute: false, sectionId: 'about' },
+    { name: 'Contact', path: '/#contact', isRoute: false, sectionId: 'contact' },
   ];
 
-  const handleNavClick = (path, isRoute) => {
+  const handleNavClick = (e, path, isRoute, sectionId) => {
+    e.preventDefault();
+    setIsMobileMenuOpen(false);
+    
     if (isRoute) {
       // For routes, use Link navigation
       return;
     }
+    
+    // For hash links, check if we're on home page
     if (path.startsWith('/#')) {
-      const id = path.substring(2);
-      const element = document.getElementById(id);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
+      if (location.pathname !== '/') {
+        // If not on home page, navigate to home first, then scroll after page loads
+        window.location.href = path;
+      } else {
+        // If already on home page, just scroll
+        const id = sectionId || path.substring(2);
+        setTimeout(() => {
+          const element = document.getElementById(id);
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth' });
+          }
+        }, 100);
       }
     }
-    setIsMobileMenuOpen(false);
   };
 
   return (
@@ -79,29 +91,34 @@ const Navbar = () => {
                   {link.name}
                 </Link>
               ) : (
-                <button
+                <Link
                   key={link.name}
-                  onClick={() => handleNavClick(link.path, link.isRoute)}
+                  to={link.path}
+                  onClick={(e) => handleNavClick(e, link.path, link.isRoute, link.sectionId)}
                   className="text-gray-300 hover:text-white transition-colors duration-200 font-medium"
                 >
                   {link.name}
-                </button>
+                </Link>
               )
             )}
-            <a
-              href="#contact"
+            <Link
+              to="/#contact"
               onClick={(e) => {
-                e.preventDefault();
-                const element = document.getElementById('contact');
-                if (element) {
-                  element.scrollIntoView({ behavior: 'smooth' });
+                if (location.pathname !== '/') {
+                  window.location.href = '/#contact';
+                } else {
+                  e.preventDefault();
+                  const element = document.getElementById('contact');
+                  if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                  }
                 }
                 setIsMobileMenuOpen(false);
               }}
               className="px-6 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg font-semibold hover:from-blue-600 hover:to-blue-700 transition-all duration-300"
             >
               Get Started
-            </a>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -150,29 +167,34 @@ const Navbar = () => {
                     {link.name}
                   </Link>
                 ) : (
-                  <button
+                  <Link
                     key={link.name}
-                    onClick={() => handleNavClick(link.path, link.isRoute)}
+                    to={link.path}
+                    onClick={(e) => handleNavClick(e, link.path, link.isRoute, link.sectionId)}
                     className="block w-full text-left text-gray-300 hover:text-white transition-colors duration-200 font-medium py-2"
                   >
                     {link.name}
-                  </button>
+                  </Link>
                 )
               )}
-              <a
-                href="#contact"
+              <Link
+                to="/#contact"
                 onClick={(e) => {
-                  e.preventDefault();
-                  const element = document.getElementById('contact');
-                  if (element) {
-                    element.scrollIntoView({ behavior: 'smooth' });
+                  if (location.pathname !== '/') {
+                    window.location.href = '/#contact';
+                  } else {
+                    e.preventDefault();
+                    const element = document.getElementById('contact');
+                    if (element) {
+                      element.scrollIntoView({ behavior: 'smooth' });
+                    }
                   }
                   setIsMobileMenuOpen(false);
                 }}
                 className="block w-full text-center px-6 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg font-semibold hover:from-blue-600 hover:to-blue-700 transition-all duration-300"
               >
                 Get Started
-              </a>
+              </Link>
             </div>
           </motion.div>
         )}
